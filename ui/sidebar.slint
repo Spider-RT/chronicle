@@ -1,0 +1,65 @@
+import { Palette, Fonts } from "style.slint";
+
+export component Sidebar inherits Rectangle {
+    width: 13%; 
+
+    background: Palette.parchment;
+
+    VerticalLayout {
+        alignment: start;
+
+        @children
+    }
+}
+
+export component SideTab inherits Rectangle {
+    in property <string> tab-name;
+    in property <bool> is-active: false;
+    out property <bool> has-hover: touch.has-hover;
+
+    callback clicked;
+
+    height: self.is-active ? 80px : 60px;
+
+    animate height {
+        duration: 225ms;
+        easing: ease-in-out-quint;
+    }
+
+    background: self.is-active ? Palette.ink : Palette.dried_ink;
+
+    animate background {
+        duration: 200ms;
+    }
+
+    touch := TouchArea {
+        width: 100%; height: 100%;
+        mouse-cursor: MouseCursor.pointer;
+
+        clicked => clicked();
+    }
+
+    HorizontalLayout {
+        width: 100%; height: 100%;
+        alignment: start;
+        padding-right: touch.has-hover || is-active ? 20px : 50px;
+        padding-left: 40px;
+
+        animate padding-right {
+            duration: 150ms;
+            easing: ease-in-out-quint;
+        }
+
+        @children
+
+
+        Text {
+            text: tab-name;
+            color: Palette.egg_yellow;
+            vertical-alignment: center;
+
+            font-size: Fonts.tab_font_size;
+            font-family: Fonts.font_family;
+        }
+    }
+}

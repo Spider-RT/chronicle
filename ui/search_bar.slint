@@ -1,0 +1,64 @@
+import { Palette, Fonts } from "style.slint";
+import { LineEdit } from "std-widgets.slint";
+
+export component Searchbar inherits Rectangle {
+    out property <string> search: input.text;
+
+    callback accepted;
+
+    width: 600px; height: 35px;
+    border-radius: 25px;
+
+    background: Palette.dried_ink;
+    drop-shadow-color: rgba(0, 0, 0, 0.35);
+    drop-shadow-blur: 4px;
+    drop-shadow-offset-x: 4px;
+    drop-shadow-offset-y: 4px;
+
+    VerticalLayout {
+        alignment: center;
+
+        input := TextInput {
+            accepted => {
+                self.clear-focus();
+                accepted();
+            }
+
+            text: input.has-focus ? "" : "Search...";
+
+            x: 25px;
+            color: Palette.parchment;
+
+            font-size: Fonts.search_bar_font_size;
+            font-family: Fonts.crimson_pro_font;
+            font-italic: !input.has-focus && input.text == "Search...";
+        }
+    }
+}
+
+export component Topbar inherits Rectangle {
+    in property <string> project_name;
+
+    x: 0; y: 0;
+    z: 1;
+    width: 100%; height: 50px;
+
+    background: Palette.parchment;
+    border-bottom-right-radius: 25px;
+
+    Image {
+        x: 0;
+        source: @image-url("assets/ink_splatter.png");
+    }
+
+    Text {
+        x: 15px;
+        vertical-alignment: center;
+        text: project_name;
+        color: Palette.milk_white;
+        font-family: Fonts.font_family;
+        font-size: Fonts.project_name_size;
+    }
+
+    @children
+}

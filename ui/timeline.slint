@@ -1,0 +1,142 @@
+import { Palette, Fonts } from "style.slint";
+
+export struct EventUI {
+    label: string,
+    short_descr: string,
+    short_descr_line_count: int,
+    time: int,
+}
+
+component EventCard inherits Rectangle {
+    in property <EventUI> event;
+
+    border-radius: 28px;
+
+    VerticalLayout {
+        alignment: end;
+
+        Rectangle {
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            background: Palette.dried_ink;
+            height: title.preferred-height + 15px;
+            title := Text {
+                text: event.label;
+                color: Palette.parchment;
+                wrap: TextWrap.word-wrap;
+                horizontal-alignment: center;
+                width: parent.width;
+
+                font-family: Fonts.crimson_pro_font;
+                font-size: Fonts.event_card_title_font_size;
+                font-weight: FontWeight.bold;
+            }
+        }
+
+        Rectangle {
+            background: Palette.parchment;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            height: parent.height - 30px;
+
+            Text {
+                x: 15px;
+                y: 15px;
+                text: event.short-descr;
+                color: Palette.ink;
+                wrap: TextWrap.word-wrap;
+                width: parent.width - 15px;
+                max-height: parent.height - event-time-text.preferred-height;
+
+                font-family: Fonts.crimson_pro_font;
+                font-size: Fonts.event_card_description_font_size;
+            }
+
+            event-time-text := Text {
+                text: "\{event.time}";
+
+                color: Palette.ink;
+
+                font-size: 18px;
+                font-family: Fonts.crimson_pro_font;
+                font-weight: FontWeight.bold;
+
+                y: parent.height - self.height - 15px;
+                horizontal-alignment: center;
+            }
+        }
+    }
+
+    @children
+}
+
+export component TimelineUI inherits Rectangle {
+    in property <[EventUI]> events: [
+        {
+            label: "Crimson Desert Rain",
+            short_descr: "Welcome my boi",
+            time: 0,
+        },
+        {
+            label: "Talking",
+            short_descr: "Sup yap yap yap yap yap yap yap yap yap yap yap",
+            time: 15,
+        },
+        {
+            label: "Bye",
+            short_descr: "See ya soon",
+            time: 100,
+        }
+    ];
+
+    VerticalLayout {
+        alignment: end;
+        spacing: 50px;
+        padding-top: 0;
+
+        Rectangle {
+            height: 5%;
+            width: parent.width - 50px;
+            x: 25px;
+
+            background: Palette.dried_ink;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+        }
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12px;
+            padding-left: 50px;
+            padding-right: 50px;
+
+            for event in events : EventCard {
+                event: event;
+                y: card-ta.has-hover ? parent.height - self.height : parent.height - self.height - 20px;
+                width: (parent.width - parent.padding-left - parent.padding-right) / 5; height: 350px;
+
+                animate y {
+                    duration: 250ms;
+                    easing: ease-out-circ;
+                }
+
+                card-ta := TouchArea {
+                    mouse-cursor: MouseCursor.pointer;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 70%;
+            width: parent.width - 50px;
+            x: 25px;
+
+            background: Palette.dried_ink;
+            border-radius: 28px;
+        }
+
+        Rectangle {
+            height: 60px;
+        }
+    }
+}

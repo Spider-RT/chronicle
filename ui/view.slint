@@ -1,0 +1,14 @@
+export enum FieldKind {
+    Line,
+    MultiLine,
+}
+
+export struct Field {
+    kind: FieldKind,
+    label: string,
+    placeholder: string,
+    value: string,
+}
+
+export component View inherits Rectangle {
+}

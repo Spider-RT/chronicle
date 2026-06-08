@@ -1,0 +1,260 @@
+import { Button } from "std-widgets.slint";
+import { Palette } from "style.slint";
+import { Topbar, Searchbar } from "search_bar.slint";
+import { Sidebar, SideTab } from "sidebar.slint";
+import { View } from "view.slint";
+import { TimelineUI, EventUI } from "timeline.slint";
+
+export enum Tab {
+    Timeline,
+    Characters,
+    Creatures,
+    Locations,
+}
+
+export component ChronicleApp inherits Window {
+    in-out property <Tab> tab: Timeline;
+    in property <string> project_name: "Chronicle";
+    in property <[EventUI]> timeline-events;
+    in property <int> timeline-start;
+    in property <int> timeline-end;
+
+    callback searchbar_accepted(string);
+
+    forward-focus: focus-scope;
+
+    background: Palette.ink;
+
+    focus-scope := FocusScope {
+        KeyBinding {
+            keys: @keys(T);
+            activated => { tab = Tab.Timeline; }
+        }
+
+        KeyBinding {
+            keys: @keys(P);
+            activated => { tab = Tab.Characters; }
+        }
+
+        KeyBinding {
+            keys: @keys(C);
+            activated => { tab = Tab.Creatures; }
+        }
+
+        KeyBinding {
+            keys: @keys(L);
+            activated => { tab = Tab.Locations; }
+        }
+    }
+
+
+    topbar := Topbar {
+        project_name: project_name;
+
+        HorizontalLayout {
+            alignment: end;
+            padding-right: 50px;
+
+            VerticalLayout {
+                alignment: center;
+
+                searchbar := Searchbar {
+                    accepted => {
+                        searchbar_accepted(searchbar.search);
+                    }
+                }
+            }
+        }
+    }
+
+    sidebar := Sidebar {
+        y: topbar.height; x: 0;
+        height: root.height - topbar.height;
+
+        timeline-tab := SideTab {
+            tab-name: "Timeline";
+            is-active: tab == Tab.Timeline;
+
+            clicked => {
+                tab = Tab.Timeline;
+            }
+
+            Image {
+                source: @image-url("assets/sand_clock.svg");
+                image-fit: contain;
+                transform-scale: 0.7;
+                colorize: Palette.egg_yellow_light;
+
+                states [
+                    active when timeline-tab.is-active: {
+                        transform-rotation: -150deg;
+                        transform-scale: 0.8;
+
+                        in-out { 
+                            animate transform-scale {
+                                duration: 175ms;
+                            }
+
+                            animate transform-rotation {
+                                duration: 450ms;
+                                easing: ease-out-quint;
+                            }
+                        }
+                    }
+
+                    active-hover when timeline-tab.has-hover: {
+                        transform-rotation: -15deg;
+
+                        in-out { 
+                            animate transform-rotation {
+                                duration: 300ms;
+                                easing: ease-out-back;
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+
+        location-tab := SideTab {
+            tab-name: "Locations";
+            is-active: tab == Tab.Locations;
+
+            clicked => {
+                tab = Tab.Locations;
+            }
+
+            Image {
+                source: @image-url("assets/marker.svg");
+                colorize: Palette.egg_yellow_light;
+                transform-scale: 0.7;
+
+                states [
+                    active when location-tab.is-active: {
+                        transform-rotation: 240deg;
+
+                        in-out {
+                            animate transform-rotation {
+                                duration: 400ms;
+                                easing: ease-out-circ;
+                            }
+                        }
+                    }
+
+                    active-hover when location-tab.has-hover: {
+                        transform-rotation: -35deg;
+                        transform-scale: 0.7;
+
+                        in-out {
+                            animate transform-rotation, transform-scale {
+                                duration: 350ms;
+                                easing: ease-out-back;
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+
+        characters-tab := SideTab {
+            tab-name: "Characters";
+            is-active: tab == Tab.Characters;
+            
+            clicked => {
+                tab = Tab.Characters;
+            }
+
+            Image {
+                source: @image-url("assets/butterfly.svg");
+                transform-scale: 0.8;
+                colorize: Palette.egg_yellow_light;
+                y: 2px;
+
+                states [
+                    active when characters-tab.is-active: {
+                        transform-scale: 0.8;
+                        transform-rotation: 25deg;
+                        y: -12px;
+
+                        in-out {
+                            animate transform-rotation, y {
+                                duration: 350ms;
+                                easing: ease-out-quad;
+                            }
+                        }
+                    }
+
+                    active-hover when characters-tab.has-hover: {
+                        transform-rotation: 15deg;
+                        y: -3px;
+
+                        in-out {
+                            animate y, transform-rotation {
+                                duration: 350ms;
+                                easing: ease-out-back;
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+
+        creature-tab := SideTab {
+            tab-name: "Creatures";
+            is-active: tab == Tab.Creatures;
+            
+            clicked => {
+                tab = Tab.Creatures;
+            }
+
+            Image {
+                source: @image-url("assets/wolf.svg");
+                transform-scale: 0.8;
+                colorize: Palette.egg_yellow_light;
+
+                states [
+                    active when creature-tab.is-active: {
+                        transform-scale: 0.9;
+                        transform-rotation: -30deg;
+
+                        in-out {
+                            animate transform-scale {
+                                duration: 225ms;
+                                easing: ease-in-out-quint;
+                            }
+
+                            animate transform-rotation {
+                                duration: 400ms;
+                                easing: ease-out-circ;
+                            }
+                        }
+                    }
+
+                    active-hover when creature-tab.has-hover: {
+                        transform-rotation: -8deg;
+
+                        in-out {
+                            animate transform-rotation {
+                                duration: 250ms;
+                                easing: ease-in-out-quint;
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+
+    View {
+        x: sidebar.width; y: topbar.height;
+        width: root.width - sidebar.width; height: root.height - topbar.height;
+
+        if (tab == Tab.Timeline) : TimelineUI {
+            y: topbar.height - 50px;
+            // events: timeline-events;
+            // timeline-start: timeline-start;
+            // timeline-end: timeline-end;
+        }
+    }
+}
+
